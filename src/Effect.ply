@@ -1,0 +1,126 @@
+'' Suspended synchronous side effects (Effect), exception catching (catch, tryEffect, ensure), and effectful control flow.
+
+( Effect, Thrown, perform, catch, tryEffect, throwEffect, ensure, message, when, unless, whileEffect, untilEffect ) @
+
+"@plylang/prelude" (
+  Semigroup, Monoid, Functor, Apply, Chain, Applicative, Monad,
+  concat, empty, map, chain, inc
+) ~
+"@plylang/either" ( Either, Left, Right ) ~
+
+'' A suspended side-effecting computation. Zero-overhead newtype over a nullary thunk.
+.Effect ( a. Effect ( -- a ) ) ==
+
+'' An opaque value thrown at runtime and caught by catch.
+.Thrown () *
+
+' --------------------------------------------------------------------------------------------------
+
+( Functor Effect ) [
+  .map [ [ [ Effect>> call ] dip call ] cons cons Effect ]
+] #
+
+( Apply Effect ) [
+  .ap [ [ [ Effect>> call ] [ Effect>> call ] bis call ] cons cons Effect ]
+] #
+
+( Applicative Effect ) [
+  .of [ quote Effect ]
+] #
+
+( Chain Effect ) [
+  .chain [ [ [ Effect>> call ] dip call Effect>> call ] cons cons Effect ]
+] #
+
+( Monad Effect ) #
+
+( Semigroup a => Semigroup ( Effect a ) ) [
+  .concat [ [ [ Effect>> call ] bia concat ] cons cons Effect ]
+] #
+
+( Monoid a => Monoid ( Effect a ) ) [
+  .empty [ [ empty ] Effect ]
+] #
+
+' --------------------------------------------------------------------------------------------------
+
+'' Runs a suspended effect and returns its result.
+.perform ( ( Effect a ) -- a ) [ Effect>> call ] ::
+
+"perform" < 42 > [ [ 42 ] Effect perform ] ??
+
+'' Runs the first quotation, catching any thrown error with the second quotation.
+.catch ( ( -- a ) ( Thrown -- a ) -- a ) [ catch_thrown ] ::
+
+.catch_thrown ( ( -- a ) ( Thrown -- a ) -- a ) **
+
+"catch normal" < 7 > [ [ 7 ] [ drop 0 ] catch ] ??
+"catch thrown" < "boom" > [ [ "boom" throw ] [ message ] catch ] ??
+
+'' Suspends an effect that catches any thrown error into Left.
+.tryEffect ( ( Effect a ) -- ( Effect ( Either Thrown a ) ) ) [
+  [ [ Effect>> call Right ] cons [ Left ] catch ] cons Effect
+] ::
+
+"tryEffect ok" < 5 Right > [ [ 5 ] Effect tryEffect perform ] ??
+
+'' Suspends an effect that throws the given error message when performed.
+.throwEffect ( Str -- ( Effect a ) ) [
+  [ throw ] cons Effect
+] ::
+
+"throwEffect caught" < "boom" > [ "boom" throwEffect tryEffect perform [ Left -> Left>> message, Right -> drop "" ] call ] ??
+
+'' Runs the first quotation and guarantees the cleanup quotation runs afterwards.
+.ensure ( ( -- a ) ( -- ) -- a ) [ ensure_run ] ::
+
+.ensure_run ( ( -- a ) ( -- ) -- a ) **
+
+"ensure returns value" < 9 > [ [ 9 ] [ ] ensure ] ??
+
+'' Extracts a readable string message from a caught Thrown value.
+.message ( Thrown -- Str ) [ thrown_message ] ::
+
+.thrown_message ( Thrown -- Str ) **
+
+'' Runs the effect when the condition is true, otherwise does nothing.
+.when ( Bool ( Effect Unit ) -- ( Effect Unit ) ) [
+  swap [ ] [ drop [ unit ] Effect ] if
+] ::
+
+"when true" < unit > [ true [ unit ] Effect when perform ] ??
+"when false" < unit > [ false [ "bad" throw ] Effect when perform ] ??
+
+'' Runs the effect when the condition is false, otherwise does nothing.
+.unless ( Bool ( Effect Unit ) -- ( Effect Unit ) ) [
+  swap [ drop [ unit ] Effect ] [ ] if
+] ::
+
+"unless true" < unit > [ true [ "bad" throw ] Effect unless perform ] ??
+"unless false" < unit > [ false [ unit ] Effect unless perform ] ??
+
+'' Repeats the action while the condition effect returns true.
+.whileEffect ( ( Effect Bool ) ( Effect Unit ) -- ( Effect Unit ) ) [
+  .loop ( ( Effect Bool ) ( Effect Unit ) -- Unit ) [
+    over perform
+    [ dup perform drop loop ]
+    [ drop2 unit ]
+    if
+  ] ::
+  [ loop ] cons cons Effect
+] ::
+
+"whileEffect false immediately" < unit > [ [ false ] Effect [ "bad" throw ] Effect whileEffect perform ] ??
+
+'' Repeats the effect until it returns true.
+.untilEffect ( ( Effect Bool ) -- ( Effect Unit ) ) [
+  .loop ( ( Effect Bool ) -- Unit ) [
+    dup perform [ drop unit ] [ loop ] if
+  ] ::
+  [ loop ] cons Effect
+] ::
+
+"untilEffect true immediately" < unit > [ [ true ] Effect untilEffect perform ] ??
+
+"map effect" < 6 > [ [ 5 ] Effect [ inc ] map perform ] ?
+"chain effect" < 6 > [ [ 5 ] Effect [ [ inc ] cons Effect ] chain perform ] ?
