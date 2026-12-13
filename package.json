@@ -1,6 +1,7 @@
 {
   "name": "@plylang/effect",
-  "version": "1.1.0",
+  "version": "1.1.1",
+  "description": "Suspended side-effecting computations (Effect) for Ply",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -30,11 +31,11 @@
     "language": 2
   },
   "devDependencies": {
-    "@plylang/plylang": "^2.0.6"
+    "@plylang/plylang": "^2.1.0"
   },
   "dependencies": {
-    "@plylang/either": "1.0.0",
-    "@plylang/prelude": "2.0.0"
+    "@plylang/either": "^1.0.1",
+    "@plylang/prelude": "^2.1.0"
   },
   "exports": {
     ".": {
@@ -53,6 +54,5 @@
       "ply": "./dist/Random.d.ply",
       "import": "./dist/Random.js"
     }
-  },
-  "description": "Suspended side-effecting computations (Effect) for Ply"
+  }
 }
