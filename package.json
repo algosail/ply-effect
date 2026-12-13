@@ -1,6 +1,6 @@
 {
   "name": "@plylang/effect",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -44,6 +44,14 @@
     "./Effect": {
       "ply": "./dist/Effect.d.ply",
       "import": "./dist/Effect.js"
+    },
+    "./Clock": {
+      "ply": "./dist/Clock.d.ply",
+      "import": "./dist/Clock.js"
+    },
+    "./Random": {
+      "ply": "./dist/Random.d.ply",
+      "import": "./dist/Random.js"
     }
   },
   "description": "Suspended side-effecting computations (Effect) for Ply"

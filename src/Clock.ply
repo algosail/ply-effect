@@ -1,0 +1,15 @@
+'' Wall-clock time effects (Unix epoch milliseconds).
+
+( nowMs ) @
+
+"@plylang/prelude" ( gt ) ~
+"Effect" ( Effect, perform ) ~
+
+.nowMsRaw ( -- Num ) **
+
+'' Suspends reading the current Unix epoch timestamp in milliseconds.
+.nowMs ( -- ( Effect Num ) ) [
+  [ nowMsRaw ] Effect
+] ::
+
+"nowMs positive" < true > [ nowMs perform 1700000000000 gt ] ??

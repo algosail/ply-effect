@@ -2,6 +2,9 @@
 
 Suspended synchronous side effects (Effect), exception catching (catch, tryEffect, ensure), and effectful control flow.
 
+- [Clock](#plylangeffectclock)
+- [Random](#plylangeffectrandom)
+
 ### Types
 
 #### `.Effect ( a. Effect ( -- a ) ) ==`
@@ -101,5 +104,45 @@ Repeats the effect until it returns true.
 
 ```ply
 [ true ] Effect untilEffect perform  ' => unit
+```
+
+---
+
+## @plylang/effect/Clock
+
+Wall-clock time effects (Unix epoch milliseconds).
+
+### Words
+
+#### `.nowMs ( -- ( Effect Num ) ) ::`
+
+Suspends reading the current Unix epoch timestamp in milliseconds.
+
+```ply
+nowMs perform 1700000000000 gt  ' => true
+```
+
+---
+
+## @plylang/effect/Random
+
+Random number and cryptographic UUID effects.
+
+### Words
+
+#### `.randomFloat ( -- ( Effect Num ) ) ::`
+
+Suspends generating a uniform floating-point number in [0, 1).
+
+```ply
+randomFloat perform dup 0 gte swap 1 lt and  ' => true
+```
+
+#### `.randomUuid ( -- ( Effect Str ) ) ::`
+
+Suspends generating a cryptographic RFC 4122 v4 UUID string.
+
+```ply
+randomUuid perform randomUuid perform notEqual  ' => true
 ```
 

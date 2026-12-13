@@ -1,0 +1,27 @@
+'' Random number and cryptographic UUID effects.
+
+( randomFloat, randomUuid ) @
+
+"@plylang/prelude" ( gte, lt, and, notEqual ) ~
+"Effect" ( Effect, perform ) ~
+
+.randomFloatRaw ( -- Num ) **
+.randomUuidRaw ( -- Str ) **
+
+'' Suspends generating a uniform floating-point number in [0, 1).
+.randomFloat ( -- ( Effect Num ) ) [
+  [ randomFloatRaw ] Effect
+] ::
+
+"randomFloat in unit interval" < true > [
+  randomFloat perform dup 0 gte swap 1 lt and
+] ??
+
+'' Suspends generating a cryptographic RFC 4122 v4 UUID string.
+.randomUuid ( -- ( Effect Str ) ) [
+  [ randomUuidRaw ] Effect
+] ::
+
+"randomUuid unique" < true > [
+  randomUuid perform randomUuid perform notEqual
+] ??
