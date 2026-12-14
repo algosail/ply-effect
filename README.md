@@ -7,11 +7,11 @@ Suspended synchronous side effects (Effect), exception catching (catch, tryEffec
 
 ### Types
 
-#### `.Effect ( a. Effect ( -- a ) ) ==`
+#### `.newtype Effect a = ( -- a ) ;`
 
 A suspended side-effecting computation. Zero-overhead newtype over a nullary thunk.
 
-#### `.Thrown () *`
+#### `.foreign Thrown ;`
 
 An opaque value thrown at runtime and caught by catch.
 
@@ -27,7 +27,7 @@ An opaque value thrown at runtime and caught by catch.
 
 ### Words
 
-#### `.perform ( ( Effect a ) -- a ) ::`
+#### `.def perform ( ( Effect a ) -- a ) ;`
 
 Runs a suspended effect and returns its result.
 
@@ -35,7 +35,7 @@ Runs a suspended effect and returns its result.
 [ 42 ] Effect perform  ' => 42
 ```
 
-#### `.catch ( ( -- a ) ( Thrown -- a ) -- a ) ::`
+#### `.def catch ( ( -- a ) ( Thrown -- a ) -- a ) ;`
 
 Runs the first quotation, catching any thrown error with the second quotation.
 
@@ -44,7 +44,7 @@ Runs the first quotation, catching any thrown error with the second quotation.
 [ "boom" throw ] [ message ] catch  ' => "boom"
 ```
 
-#### `.tryEffect ( ( Effect a ) -- ( Effect ( Either Thrown a ) ) ) ::`
+#### `.def tryEffect ( ( Effect a ) -- ( Effect ( Either Thrown a ) ) ) ;`
 
 Suspends an effect that catches any thrown error into Left.
 
@@ -52,7 +52,7 @@ Suspends an effect that catches any thrown error into Left.
 [ 5 ] Effect tryEffect perform  ' => 5 Right
 ```
 
-#### `.throwEffect ( Str -- ( Effect a ) ) ::`
+#### `.def throwEffect ( Str -- ( Effect a ) ) ;`
 
 Suspends an effect that throws the given error message when performed.
 
@@ -60,7 +60,7 @@ Suspends an effect that throws the given error message when performed.
 "boom" throwEffect tryEffect perform [ Left -> Left>> message, Right -> drop "" ] call  ' => "boom"
 ```
 
-#### `.ensure ( ( -- a ) ( -- ) -- a ) ::`
+#### `.def ensure ( ( -- a ) ( -- ) -- a ) ;`
 
 Runs the first quotation and guarantees the cleanup quotation runs afterwards.
 
@@ -68,11 +68,11 @@ Runs the first quotation and guarantees the cleanup quotation runs afterwards.
 [ 9 ] [] ensure  ' => 9
 ```
 
-#### `.message ( Thrown -- Str ) ::`
+#### `.def message ( Thrown -- Str ) ;`
 
 Extracts a readable string message from a caught Thrown value.
 
-#### `.when ( Bool ( Effect Unit ) -- ( Effect Unit ) ) ::`
+#### `.def when ( Bool ( Effect Unit ) -- ( Effect Unit ) ) ;`
 
 Runs the effect when the condition is true, otherwise does nothing.
 
@@ -81,7 +81,7 @@ true [ unit ] Effect when perform          ' => unit
 false [ "bad" throw ] Effect when perform  ' => unit
 ```
 
-#### `.unless ( Bool ( Effect Unit ) -- ( Effect Unit ) ) ::`
+#### `.def unless ( Bool ( Effect Unit ) -- ( Effect Unit ) ) ;`
 
 Runs the effect when the condition is false, otherwise does nothing.
 
@@ -90,7 +90,7 @@ true [ "bad" throw ] Effect unless perform  ' => unit
 false [ unit ] Effect unless perform        ' => unit
 ```
 
-#### `.whileEffect ( ( Effect Bool ) ( Effect Unit ) -- ( Effect Unit ) ) ::`
+#### `.def whileEffect ( ( Effect Bool ) ( Effect Unit ) -- ( Effect Unit ) ) ;`
 
 Repeats the action while the condition effect returns true.
 
@@ -98,7 +98,7 @@ Repeats the action while the condition effect returns true.
 [ false ] Effect [ "bad" throw ] Effect whileEffect perform  ' => unit
 ```
 
-#### `.untilEffect ( ( Effect Bool ) -- ( Effect Unit ) ) ::`
+#### `.def untilEffect ( ( Effect Bool ) -- ( Effect Unit ) ) ;`
 
 Repeats the effect until it returns true.
 
@@ -114,7 +114,7 @@ Wall-clock time effects (Unix epoch milliseconds).
 
 ### Words
 
-#### `.nowMs ( -- ( Effect Num ) ) ::`
+#### `.def nowMs ( -- ( Effect Num ) ) ;`
 
 Suspends reading the current Unix epoch timestamp in milliseconds.
 
@@ -130,7 +130,7 @@ Random number and cryptographic UUID effects.
 
 ### Words
 
-#### `.randomFloat ( -- ( Effect Num ) ) ::`
+#### `.def randomFloat ( -- ( Effect Num ) ) ;`
 
 Suspends generating a uniform floating-point number in [0, 1).
 
@@ -138,7 +138,7 @@ Suspends generating a uniform floating-point number in [0, 1).
 randomFloat perform dup 0 gte swap 1 lt and  ' => true
 ```
 
-#### `.randomUuid ( -- ( Effect Str ) ) ::`
+#### `.def randomUuid ( -- ( Effect Str ) ) ;`
 
 Suspends generating a cryptographic RFC 4122 v4 UUID string.
 
